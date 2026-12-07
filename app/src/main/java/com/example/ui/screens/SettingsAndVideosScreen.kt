@@ -45,6 +45,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SupportAgent
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -91,10 +92,19 @@ import com.example.ui.theme.AppThemePalette
 import com.example.ui.theme.ThemeMode
 import com.example.util.ImageEncodeUtil
 import com.example.util.PdfAndShareUtil
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+private const val GITHUB_REPO_SLUG = "shirivastavpooja7-wq/Lakshay-academy"
+private const val GITHUB_RELEASES_URL = "https://github.com/$GITHUB_REPO_SLUG/releases"
+private const val GITHUB_LATEST_API_URL = "https://api.github.com/repos/$GITHUB_REPO_SLUG/releases/latest"
 
 @Composable
 fun LakshyaSettingsScreen(
@@ -118,6 +128,9 @@ fun LakshyaSettingsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val strings = LocalAppStrings.current
+    var checkingUpdate by remember { mutableStateOf(false) }
+    var updateStatusMessage by remember { mutableStateOf<String?>(null) }
+    var latestReleaseUrl by remember { mutableStateOf(GITHUB_RELEASES_URL) }
 
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showPasswordDialog by remember { mutableStateOf(false) }
@@ -519,6 +532,57 @@ fun LakshyaSettingsScreen(
                         }
                         TextButton(onClick = { showAboutDialog = true }) { Text("Details") }
                     }
+
+                    HorizontalDivider()
+
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            "App Updates & APK Download ($GITHUB_REPO_SLUG)",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                        if (!updateStatusMessage.isNullOrBlank()) {
+                            Text(
+                                text = updateStatusMessage.orEmpty(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilledTonalButton(
+                                onClick = {
+                                    if (checkingUpdate) return@FilledTonalButton
+                                    checkingUpdate = true
+                                    updateStatusMessage = "Checking GitHub releases..."
+                                    scope.launch {
+                                        val (msg, url) = checkLatestGithubRelease()
+                                        updateStatusMessage = msg
+                                        latestReleaseUrl = url
+                                        checkingUpdate = false
+                                    }
+                                },
+                                enabled = !checkingUpdate,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("settings_check_updates_btn")
+                            ) {
+                                Icon(Icons.Filled.SystemUpdate, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text(if (checkingUpdate) "Checking..." else "Check Updates", maxLines = 1)
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    PdfAndShareUtil.openWebUrl(context, latestReleaseUrl)
+                                        .onFailure { onFeedback("Unable to open GitHub download page.") }
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("settings_download_apk_btn")
+                            ) {
+                                Text("Download APK", maxLines = 1)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -873,3 +937,42 @@ fun TuitionVideosScreen(
         )
     }
 }
+
+private suspend fun checkLatestGithubRelease(): Pair<String, String> = withContext(Dispatchers.IO) {
+    var conn: HttpURLConnection? = null
+    try {
+        val url = URL(GITHUB_LATEST_API_URL)
+        conn = (url.openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 8000
+            readTimeout = 8000
+            setRequestProperty("Accept", "application/vnd.github+json")
+            setRequestProperty("User-Agent", "LakshyaAcademyAndroid")
+        }
+        val code = conn.responseCode
+        if (code in 200..299) {
+            val body = conn.inputStream.bufferedReader().use { it.readText() }
+            val json = JSONObject(body)
+            val tag = json.optString("tag_name", "").trim()
+            val htmlUrl = json.optString("html_url", GITHUB_RELEASES_URL).ifBlank { GITHUB_RELEASES_URL }
+            val normalizedTag = tag.removePrefix("v").removePrefix("V")
+            val current = BuildConfig.VERSION_NAME.trim()
+            if (normalizedTag.isNotBlank() && normalizedTag != current) {
+                "New update available: $tag (Installed: v$current). Tap Download APK." to htmlUrl
+            } else if (tag.isNotBlank()) {
+                "You are on the latest version ($tag)." to htmlUrl
+            } else {
+                "Latest release found. Tap Download APK to view." to htmlUrl
+            }
+        } else if (code == 404) {
+            "No public release published yet on $GITHUB_REPO_SLUG. Tap Download APK to open GitHub Releases." to GITHUB_RELEASES_URL
+        } else {
+            "GitHub check returned status $code. Tap Download APK to open Releases." to GITHUB_RELEASES_URL
+        }
+    } catch (_: Exception) {
+        "Unable to reach GitHub right now. Tap Download APK to open Releases in browser." to GITHUB_RELEASES_URL
+    } finally {
+        conn?.disconnect()
+    }
+}
+
