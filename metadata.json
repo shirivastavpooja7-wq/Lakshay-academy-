@@ -1,0 +1,6 @@
+{
+  "name": "Lakshya Academy",
+  "description": "Complete digital tuition management platform for Lakshya Academy (Shakurpur, Delhi) with Admin, Teacher, Student, and Parent dashboards, push notifications, speech-to-text, PDF notes, Google Forms, Firebase sync, and Gemini AI study tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

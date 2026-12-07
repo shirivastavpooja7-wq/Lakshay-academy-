@@ -1,0 +1,511 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Lakshya Academy member profile and role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "name": { "type": "string", "description": "Full display name" },
+        "email": { "type": "string", "description": "Google account email" },
+        "phone": { "type": "string", "description": "Contact phone number" },
+        "role": { "type": "string", "enum": ["ADMIN", "TEACHER", "STUDENT", "PARENT"] },
+        "requestedRole": { "type": "string", "enum": ["ADMIN", "TEACHER", "STUDENT", "PARENT"] },
+        "classId": { "type": "string", "description": "Assigned class or batch ID" },
+        "rollNumber": { "type": "string", "description": "Student roll number" },
+        "linkedStudentId": { "type": "string", "description": "Parent's linked student UID" },
+        "approved": { "type": "boolean", "description": "Admin approval flag" },
+        "preferredLanguage": { "type": "string", "description": "Selected app language code (50+ languages supported)" },
+        "fcmToken": { "type": "string", "description": "Firebase Cloud Messaging device token" },
+        "shiftTiming": { "type": "string", "description": "Student tuition shift/timing" },
+        "fatherName": { "type": "string", "description": "Father's full name" },
+        "motherName": { "type": "string", "description": "Mother's full name" },
+        "fatherPhone": { "type": "string", "description": "Father's contact phone" },
+        "motherPhone": { "type": "string", "description": "Mother's contact phone" },
+        "fatherPhotoBase64": { "type": "string", "description": "Compressed JPEG Base64 photo of father" },
+        "motherPhotoBase64": { "type": "string", "description": "Compressed JPEG Base64 photo of mother" },
+        "permanentAddress": { "type": "string", "description": "Student permanent address" },
+        "correspondenceAddress": { "type": "string", "description": "Student correspondence address" },
+        "tuitionTeacherName": { "type": "string", "description": "Assigned tuition teacher name" },
+        "tuitionTeacherPhone": { "type": "string", "description": "Assigned tuition teacher phone" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["uid", "name", "email", "role", "requestedRole", "approved", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "AcademyClass": {
+      "title": "AcademyClass",
+      "description": "Class or coaching batch with weekly timetable entries.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "scheduleSummary": { "type": "string" },
+        "timetableSummary": { "type": "string" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "teacherName", "scheduleSummary", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily student attendance status recorded by teacher or admin.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "classId": { "type": "string" },
+        "date": { "type": "string" },
+        "status": { "type": "string", "enum": ["PRESENT", "ABSENT", "LATE"] },
+        "markedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "classId", "date", "status", "markedByUid", "createdAt", "updatedAt"]
+    },
+    "HomeworkItem": {
+      "title": "HomeworkItem",
+      "description": "Homework assignment published for a class.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "subject": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "subject", "title", "description", "dueDate", "teacherId", "teacherName", "createdAt", "updatedAt"]
+    },
+    "AssignmentSubmission": {
+      "title": "AssignmentSubmission",
+      "description": "Student submission for a homework assignment.",
+      "type": "object",
+      "properties": {
+        "homeworkId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "classId": { "type": "string" },
+        "answerText": { "type": "string" },
+        "attachmentUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["SUBMITTED", "REVIEWED"] },
+        "remarks": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["homeworkId", "studentId", "studentName", "classId", "answerText", "status", "createdAt", "updatedAt"]
+    },
+    "StudyMaterial": {
+      "title": "StudyMaterial",
+      "description": "Structured study notes and optional PDF or Google Drive link.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "subject": { "type": "string" },
+        "title": { "type": "string" },
+        "contentText": { "type": "string" },
+        "pdfUrl": { "type": "string" },
+        "uploadedByUid": { "type": "string" },
+        "uploadedByName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "subject", "title", "contentText", "uploadedByUid", "uploadedByName", "createdAt", "updatedAt"]
+    },
+    "NoticeItem": {
+      "title": "NoticeItem",
+      "description": "Academy or class notice published to notice board.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "targetRole": { "type": "string", "enum": ["ALL", "STUDENT", "PARENT", "TEACHER", "ADMIN"] },
+        "classId": { "type": "string" },
+        "priority": { "type": "string", "enum": ["NORMAL", "URGENT"] },
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "targetRole", "priority", "authorUid", "authorName", "createdAt", "updatedAt"]
+    },
+    "PushNotificationItem": {
+      "title": "PushNotificationItem",
+      "description": "Targeted app push notification broadcast.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "category": { "type": "string", "enum": ["NOTICE", "HOMEWORK", "EXAM", "FEE", "GENERAL"] },
+        "priority": { "type": "string", "enum": ["NORMAL", "URGENT"] },
+        "targetRole": { "type": "string", "enum": ["ALL", "STUDENT", "PARENT", "TEACHER", "ADMIN"] },
+        "targetClassId": { "type": "string" },
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string" },
+        "readByUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "category", "priority", "targetRole", "senderUid", "senderName", "senderRole", "readByUids", "createdAt"]
+    },
+    "ExamScheduleItem": {
+      "title": "ExamScheduleItem",
+      "description": "Scheduled examination entry for a class and subject.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "classId": { "type": "string" },
+        "subject": { "type": "string" },
+        "examDate": { "type": "string" },
+        "timeSlot": { "type": "string" },
+        "maxMarks": { "type": "integer" },
+        "syllabus": { "type": "string" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "classId", "subject", "examDate", "timeSlot", "maxMarks", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "ExamResult": {
+      "title": "ExamResult",
+      "description": "Student marks and grade for an exam.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "classId": { "type": "string" },
+        "examTitle": { "type": "string" },
+        "subject": { "type": "string" },
+        "marksObtained": { "type": "integer" },
+        "maxMarks": { "type": "integer" },
+        "grade": { "type": "string" },
+        "remarks": { "type": "string" },
+        "testCategoryId": { "type": "string" },
+        "testCategoryName": { "type": "string" },
+        "examPeriod": { "type": "string" },
+        "rankPosition": { "type": "integer" },
+        "updatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "classId", "examTitle", "subject", "marksObtained", "maxMarks", "grade", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "OnlineTest": {
+      "title": "OnlineTest",
+      "description": "Interactive MCQ test created by staff for students.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "classId": { "type": "string" },
+        "subject": { "type": "string" },
+        "durationMinutes": { "type": "integer" },
+        "questions": { "type": "array" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "classId", "subject", "durationMinutes", "questions", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "TestAttempt": {
+      "title": "TestAttempt",
+      "description": "Completed online test score for a student.",
+      "type": "object",
+      "properties": {
+        "testId": { "type": "string" },
+        "testTitle": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["testId", "testTitle", "studentId", "studentName", "score", "totalQuestions", "createdAt"]
+    },
+    "FeeRecord": {
+      "title": "FeeRecord",
+      "description": "Monthly tuition fee invoice and payment status for a student.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "classId": { "type": "string" },
+        "monthLabel": { "type": "string" },
+        "amountInr": { "type": "integer" },
+        "dueDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["PAID", "PENDING", "OVERDUE"] },
+        "paymentNote": { "type": "string" },
+        "updatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "classId", "monthLabel", "amountInr", "dueDate", "status", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "FormConfig": {
+      "title": "FormConfig",
+      "description": "Admin-configurable external Google Form URL for each academy form type.",
+      "type": "object",
+      "properties": {
+        "formType": { "type": "string", "enum": ["ADMISSION", "REGISTRATION", "FEE_SUBMISSION", "ONLINE_TEST", "STUDENT_FEEDBACK", "PARENT_FEEDBACK"] },
+        "title": { "type": "string" },
+        "googleFormUrl": { "type": "string" },
+        "updatedByUid": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["formType", "title", "googleFormUrl", "updatedByUid", "updatedAt"]
+    },
+    "FormSubmission": {
+      "title": "FormSubmission",
+      "description": "In-app form submission record for admissions, registration, fees, tests, and feedback.",
+      "type": "object",
+      "properties": {
+        "formType": { "type": "string", "enum": ["ADMISSION", "REGISTRATION", "FEE_SUBMISSION", "ONLINE_TEST", "STUDENT_FEEDBACK", "PARENT_FEEDBACK"] },
+        "submittedByUid": { "type": "string" },
+        "submittedByName": { "type": "string" },
+        "applicantName": { "type": "string" },
+        "phone": { "type": "string" },
+        "className": { "type": "string" },
+        "details": { "type": "string" },
+        "amountOrScore": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "REVIEWED", "APPROVED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["formType", "submittedByUid", "submittedByName", "applicantName", "details", "status", "createdAt", "updatedAt"]
+    },
+    "TestCategory": {
+      "title": "TestCategory",
+      "description": "Admin-defined dynamic test category such as Sunday Test, Weekly Test, Monthly Test.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "classId": { "type": "string" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "AchievementItem": {
+      "title": "AchievementItem",
+      "description": "Student award or academic achievement record.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "classId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["ACADEMIC", "ATTENDANCE", "TEST_TOPPER", "SPORTS", "DISCIPLINE", "OTHER"] },
+        "description": { "type": "string" },
+        "awardedDate": { "type": "string" },
+        "awardedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "classId", "title", "category", "description", "awardedDate", "awardedByUid", "createdAt", "updatedAt"]
+    },
+    "SyllabusItem": {
+      "title": "SyllabusItem",
+      "description": "Class and subject syllabus unit entry with completion status.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "subject": { "type": "string" },
+        "unitTitle": { "type": "string" },
+        "topics": { "type": "string" },
+        "termLabel": { "type": "string" },
+        "status": { "type": "string", "enum": ["UPCOMING", "IN_PROGRESS", "COMPLETED"] },
+        "updatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "subject", "unitTitle", "topics", "status", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "ComplaintItem": {
+      "title": "ComplaintItem",
+      "description": "Tuition communication complaint or request ticket with Active/Resolved/Closed lifecycle.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "classId": { "type": "string" },
+        "category": { "type": "string", "enum": ["ATTENDANCE_PROBLEM", "APP_BUG", "FEE_QUERY", "CLASS_TIMING", "STUDY_MATERIAL", "GENERAL_REQUEST"] },
+        "subject": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "RESOLVED", "CLOSED"] },
+        "adminReply": { "type": "string" },
+        "repliedByName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "category", "subject", "description", "status", "createdAt", "updatedAt"]
+    },
+    "GalleryAlbum": {
+      "title": "GalleryAlbum",
+      "description": "Admin-managed Photo Gallery, Video Gallery, or Tuition Videos album.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "albumType": { "type": "string", "enum": ["PHOTO", "VIDEO", "TUITION_VIDEO"] },
+        "coverPhotoBase64": { "type": "string" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "albumType", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Photo (compressed Base64 JPEG) or Video URL inside a GalleryAlbum.",
+      "type": "object",
+      "properties": {
+        "albumId": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["PHOTO", "VIDEO", "TUITION_VIDEO"] },
+        "title": { "type": "string" },
+        "caption": { "type": "string" },
+        "imageBase64": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "uploadedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["albumId", "mediaType", "title", "uploadedByUid", "createdAt", "updatedAt"]
+    },
+    "DiaryActivity": {
+      "title": "DiaryActivity",
+      "description": "Tuition Diary class activity, revision log, or low-attendance alert.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "activityDate": { "type": "string" },
+        "category": { "type": "string", "enum": ["CLASS_ACTIVITY", "REVISION", "PRACTICAL", "PARENTS_NOTE", "LOW_ATTENDANCE_ALERT"] },
+        "targetStudentId": { "type": "string" },
+        "createdByUid": { "type": "string" },
+        "createdByName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "title", "description", "activityDate", "category", "createdByUid", "createdByName", "createdAt", "updatedAt"]
+    },
+    "SubjectTeacher": {
+      "title": "SubjectTeacher",
+      "description": "Subject teacher and primary tuition teacher directory entry.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "subject": { "type": "string" },
+        "classId": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "isPrimaryTuitionTeacher": { "type": "boolean" },
+        "shiftTiming": { "type": "string" },
+        "updatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "subject", "classId", "isPrimaryTuitionTeacher", "updatedByUid", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles, roles, tuition profile fields, and parent-student linkages."
+    },
+    "/classes/{classId}": {
+      "schema": { "$ref": "#/entities/AcademyClass" },
+      "description": "Academy classes and timetables."
+    },
+    "/attendance/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily attendance records."
+    },
+    "/homework/{hwId}": {
+      "schema": { "$ref": "#/entities/HomeworkItem" },
+      "description": "Class homework assignments."
+    },
+    "/submissions/{subId}": {
+      "schema": { "$ref": "#/entities/AssignmentSubmission" },
+      "description": "Student homework submissions."
+    },
+    "/studyMaterials/{materialId}": {
+      "schema": { "$ref": "#/entities/StudyMaterial" },
+      "description": "Study notes and PDF links."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/NoticeItem" },
+      "description": "Academy and class notices."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/PushNotificationItem" },
+      "description": "Targeted push notification broadcasts."
+    },
+    "/exams/{examId}": {
+      "schema": { "$ref": "#/entities/ExamScheduleItem" },
+      "description": "Exam timetable entries."
+    },
+    "/results/{resultId}": {
+      "schema": { "$ref": "#/entities/ExamResult" },
+      "description": "Student marks, test categories, and rank results."
+    },
+    "/onlineTests/{testId}": {
+      "schema": { "$ref": "#/entities/OnlineTest" },
+      "description": "Interactive MCQ online tests."
+    },
+    "/testAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/TestAttempt" },
+      "description": "Student online test attempts and scores."
+    },
+    "/fees/{feeId}": {
+      "schema": { "$ref": "#/entities/FeeRecord" },
+      "description": "Student fee invoices and payment records."
+    },
+    "/formConfigs/{formType}": {
+      "schema": { "$ref": "#/entities/FormConfig" },
+      "description": "Admin-configurable external Google Form URLs."
+    },
+    "/formSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/FormSubmission" },
+      "description": "In-app submissions for all 6 form workflows."
+    },
+    "/testCategories/{categoryId}": {
+      "schema": { "$ref": "#/entities/TestCategory" },
+      "description": "Dynamic test categories created by Admin/Staff."
+    },
+    "/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/AchievementItem" },
+      "description": "Student academic and co-curricular achievements."
+    },
+    "/syllabusItems/{syllabusId}": {
+      "schema": { "$ref": "#/entities/SyllabusItem" },
+      "description": "Class and subject syllabus units."
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/ComplaintItem" },
+      "description": "Tuition communication complaints and requests."
+    },
+    "/galleryAlbums/{albumId}": {
+      "schema": { "$ref": "#/entities/GalleryAlbum" },
+      "description": "Photo Gallery, Video Gallery, and Tuition Video albums."
+    },
+    "/galleryItems/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Photos and video links inside gallery albums."
+    },
+    "/diaryActivities/{activityId}": {
+      "schema": { "$ref": "#/entities/DiaryActivity" },
+      "description": "Tuition Diary activities and low attendance alerts."
+    },
+    "/subjectTeachers/{teacherEntryId}": {
+      "schema": { "$ref": "#/entities/SubjectTeacher" },
+      "description": "Subject teachers and tuition teacher contacts."
+    }
+  }
+}
